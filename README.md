@@ -39,7 +39,7 @@ and lets you choose from a menu inside Claude Code.
 
 Restart Claude Code, then run `/browser-router:browsers`.
 
-**Requirements:** Claude Code with Claude in Chrome set up, and Python 3.8 or later (`python3`).
+**Requirements:** Claude Code with Claude in Chrome set up, and Python 3.9 or later (`python3`).
 - **macOS** (full support): give your terminal app **Full Disk Access** (System Settings → Privacy &
   Security → Full Disk Access), then restart it. macOS blocks reading browser profiles without it.
   The first `cic tabs` asks to let the terminal control your browser; allow it.
