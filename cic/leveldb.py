@@ -1,5 +1,7 @@
 """Just enough LevelDB to read Chrome extension storage: the data blocks of .ldb table files,
 Snappy-decompressed, so strings stored in compressed blocks can be found. Stdlib only."""
+import os
+import re
 import struct
 
 MAGIC = 0xDB4775248B80FB57
@@ -83,33 +85,48 @@ def _entries(block):
         pos += vlen
 
 
+_KEEP = re.compile(rb"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                   rb"|(?:lastActiveOrgHint|bridgeDefaultDisplayName|bridgeDisplayName).{0,100}", re.S)
+
+
+def digest(blob):
+    """Only what browser-router needs from extension storage: ids (UUIDs) and the few name/org
+    fields, in order. Prompts, shortcuts and other extension data are dropped."""
+    return b"\n".join(m.group(0) for m in _KEEP.finditer(blob))
+
+
+def _private_dir(path):
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    os.chmod(path, 0o700)
+
+
 def table_bytes_cached(path, data):
-    """table_bytes() with a disk cache. .ldb tables are immutable once written, so
-    (path, size, mtime) identifies the content."""
+    """digest(table_bytes()) with an owner-only disk cache. .ldb tables are immutable once
+    written, so (path, size, mtime) identifies the content."""
     import hashlib
-    import os
+    import time
     from . import STATE_DIR
     try:
         st = os.stat(path)
         key = hashlib.sha1(f"{path}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()
-        cdir = os.path.join(STATE_DIR, "ldb-cache")
+        cdir = os.path.join(STATE_DIR, "ldb-digest")
         cpath = os.path.join(cdir, key)
         if os.path.exists(cpath):
             os.utime(cpath)  # mark as used
             with open(cpath, "rb") as f:
                 return f.read()
-        out = table_bytes(data)
-        os.makedirs(cdir, exist_ok=True)
-        import time
+        out = digest(table_bytes(data))
+        _private_dir(cdir)
         for name in os.listdir(cdir):  # drop entries unused for 7 days (compacted-away tables)
             fp = os.path.join(cdir, name)
             if time.time() - os.path.getmtime(fp) > 7 * 86400:
                 os.remove(fp)
-        with open(cpath, "wb") as f:
+        fd = os.open(cpath, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as f:
             f.write(out)
         return out
     except OSError:
-        return table_bytes(data)
+        return digest(table_bytes(data))
 
 
 def table_bytes(data):

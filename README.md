@@ -73,7 +73,7 @@ your machine:
 | Question | Source |
 |---|---|
 | Profile names and emails | the browser's `Local State` file |
-| Which profile a connected browser is | the device id stored in that profile's Claude extension data (compressed blocks included: a built-in Snappy reader, cached) |
+| Which profile a connected browser is | the device id stored in that profile's Claude extension data (compressed blocks included: a built-in Snappy reader; only ids and these fields are cached, owner-only) |
 | Which Claude account an extension is signed into | `lastActiveOrgHint` in the extension data |
 | Which Claude account a session runs as | recorded when the session starts (`SessionStart` hook) |
 | Another computer | a device connected for more than 2 minutes whose id isn't in any local profile |

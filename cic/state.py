@@ -21,8 +21,9 @@ def load():
 
 
 def save(s):
-    os.makedirs(STATE_DIR, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=STATE_DIR, prefix=".state.")
+    os.makedirs(STATE_DIR, mode=0o700, exist_ok=True)
+    os.chmod(STATE_DIR, 0o700)  # holds account emails: owner only
+    fd, tmp = tempfile.mkstemp(dir=STATE_DIR, prefix=".state.")  # mkstemp files are 0600
     with os.fdopen(fd, "w") as f:
         json.dump(s, f, indent=2, sort_keys=True)
     os.replace(tmp, STATE_FILE)

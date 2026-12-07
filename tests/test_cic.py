@@ -49,6 +49,15 @@ class LevelDBTests(unittest.TestCase):
         from cic.leveldb import snappy_decompress
         self.assertEqual(snappy_decompress(bytes([9, 0x08]) + b"abc" + bytes([0x09, 0x03])), b"abcabcabc")
 
+    def test_digest_keeps_ids_and_fields_drops_content(self):
+        from cic.leveldb import digest
+        blob = (b"secret prompt text " + DEV_1.encode() + b" more private stuff lastActiveOrgHint&\"" +
+                ORG_A.encode() + b"\" trailing")
+        d = digest(blob)
+        self.assertIn(DEV_1.encode(), d)
+        self.assertIn(b"lastActiveOrgHint", d)
+        self.assertNotIn(b"secret prompt", d)
+
     def test_non_table_returns_empty(self):
         from cic.leveldb import table_bytes
         self.assertEqual(table_bytes(b"not a leveldb table" * 10), b"")
