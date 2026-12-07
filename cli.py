@@ -97,7 +97,8 @@ def cmd_label(a):
     hits = [d for d in s["devices"] if d.startswith(a.device)]
     if len(hits) != 1:
         sys.exit(f"device '{a.device}' matches {len(hits)} devices")
-    s["devices"][hits[0]]["label"] = a.text or None
+    from cic import safe
+    s["devices"][hits[0]]["label"] = safe(a.text) or None
     st.save(s)
     print(f"{hits[0]} → {a.text or '(label cleared)'}")
 

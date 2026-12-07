@@ -8,7 +8,7 @@
 import os
 import re
 
-from . import EXT_IDS
+from . import EXT_IDS, safe
 from .profiles import all_profiles, display
 
 MAX_FILE = 64 * 1024 * 1024
@@ -122,10 +122,10 @@ def apply(state, found):
 def device_label(state, did):
     d = state["devices"].get(did, {})
     if d.get("label"):
-        return d["label"]
+        return safe(d["label"])
     if d.get("profile"):
-        return d["profile"]["display"]
-    return d.get("reportedName") or did[:8]
+        return safe(d["profile"]["display"], 110)
+    return safe(d.get("reportedName")) or did[:8]
 
 
 def where(d):
@@ -202,7 +202,7 @@ def extension_identity(profile, accounts):
         org = max(alts, key=lambda x: x[1]) if alts else None
     name = _last_match(files, rb'bridgeDefaultDisplayName.{0,8}?"([^"\x00]{1,80})"')
     out = {"orgId": org[0] if org else None, "since": int(org[1]) if org else None,
-           "computerName": name[0] if name else None, "email": None}
+           "computerName": safe(name[0]) if name else None, "email": None}
     if out["orgId"]:
         for a in accounts.values():
             if a.get("orgId") == out["orgId"]:

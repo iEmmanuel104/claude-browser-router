@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 
+from . import safe
 from .browsers import SYSTEM, list_browsers
 
 _LIST_JS = r'''
@@ -166,7 +167,7 @@ def list_tabs(mcp_tab_ids=None, profiles=None):
                         "browser": b["key"], "browserLabel": b["label"], "pid": pid,
                         "window": w["w"], "windowId": w.get("wid"), "index": i, "tabId": tid,
                         "active": i == ai, "incognito": w.get("mode") == "incognito",
-                        "title": title or "", "url": url or "",
+                        "title": safe(title, 120), "url": safe(url, 300),
                         "claude": tid in mcp_tab_ids, "claudeDevice": mcp_tab_ids.get(tid),
                         "profile": prof,
                     })
@@ -197,5 +198,5 @@ def focus(tab_id, browser_key=None):
             except Exception as e:
                 return {"ok": False, "error": f"{b['label']}: {e}"}
             if r.startswith("ok:"):
-                return {"ok": True, "browser": b["label"], "title": r[3:]}
+                return {"ok": True, "browser": b["label"], "title": safe(r[3:], 120)}
     return {"ok": False, "error": f"tab {tab_id} not found in any running browser"}

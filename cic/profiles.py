@@ -2,7 +2,7 @@
 import json
 import os
 
-from . import EXT_IDS
+from . import EXT_IDS, safe
 from .browsers import list_browsers
 
 
@@ -32,8 +32,8 @@ def _has_ext(profile_path):
 
 
 def display(browser_label, name, email=None):
-    s = f"{browser_label} · {name}"
-    return f"{s} ({email})" if email else s
+    s = f"{browser_label} · {safe(name, 40)}"
+    return f"{s} ({safe(email, 60)})" if email else s
 
 
 def browser_profiles(b):

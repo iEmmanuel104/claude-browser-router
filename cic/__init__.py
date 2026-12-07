@@ -19,3 +19,13 @@ NATIVE_HOSTS = [
     "com.anthropic.claude_code_browser_extension",  # Claude Code
     "com.anthropic.claude_browser_extension",       # Claude desktop app
 ]
+
+
+def safe(text, limit=60):
+    """Untrusted text (profile/device names, labels, page titles) made safe to show in model
+    context: one line, printable characters only, length-capped."""
+    if text is None:
+        return ""
+    out = "".join(ch if ch.isprintable() else " " for ch in str(text))
+    out = " ".join(out.split())
+    return out if len(out) <= limit else out[: limit - 1] + "…"
