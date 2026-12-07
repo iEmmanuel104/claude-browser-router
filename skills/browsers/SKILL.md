@@ -45,7 +45,8 @@ would happen on that machine's screen.
   Call `cic_refresh` to show the user the logged-in account's live list (no restart, ~20 s). To *use*
   those browsers this session needs `/restart` (or a new session). If `select_browser` fails with
   "No connected browser", the hook says which account owns that browser: relay it, don't retry.
-- If the hook or session context names a default browser for this account, select it without asking.
+- If the hook or session context names a default browser for this account, select it: the user already
+  chose it as that account's default.
   If that default isn't connected, offer step 4 "open" for it rather than silently using another.
 - Report recent changes the hooks mention (login changed, extension now signed in as …) in one line.
 - `cic_set_preferred_profile` and `cic_open_profile` change things for the user; call them only when the

@@ -30,7 +30,7 @@ def main():
             state = "connected" if r.get("connected") else "not connected at last check"
             L.append(f"Claude in Chrome must use {pref['display']} (deviceId {did}, {state}). "
                      f"Before the first browser action, if list_connected_browsers shows another browser "
-                     f"in use, call select_browser with {did}. Don't ask the user which browser to use.")
+                     f"in use, call select_browser with {did}: the user already chose it as this account's default.")
             if r.get("changed"):
                 L.append("(Pairing was switched to it for this session.)")
         else:

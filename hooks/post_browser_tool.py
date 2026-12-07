@@ -74,7 +74,7 @@ def main():
                          "there or connect a browser on this Mac.")
         if pref_dev and pref_dev in connected and pref_dev != in_use:
             lines.append(f"Call select_browser with {pref_dev} now ({pref['display']}); "
-                         "the user chose it for this Claude account. Don't ask.")
+                         "the user already chose it as this Claude account's default.")
         elif pref and pref_dev not in connected:
             lines.append(f"The preferred profile {pref['display']} is not connected. Tell the user to open "
                          "that Chrome profile and click Connect in Claude in Chrome; don't silently use another.")
@@ -99,7 +99,7 @@ def main():
         out(f"[cic] {dev.device_label(s2, did)} is connected to {owner}, but this session's Claude in Chrome link runs "
             f"as {acct.get('email')}. Claude Code keeps a session's browser link on the account it started with, so "
             f"selecting it here can't work. Tell the user: log in as {owner} and /restart this session (or start a "
-            f"new one), or sign that browser's Claude extension into {acct.get('email')}. Don't retry select_browser.")
+            f"new one), or sign that browser's Claude extension into {acct.get('email')}. Retrying select_browser here will fail the same way.")
         st.save(s2)
 
     elif tool.endswith("select_browser"):
