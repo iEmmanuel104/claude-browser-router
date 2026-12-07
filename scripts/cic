@@ -1,4 +1,13 @@
 #!/bin/sh
 # browser-router CLI launcher. Not on PATH by default; `cic install-cli` links it into ~/.local/bin.
-DIR="$(cd "$(dirname "$0")" && pwd -P)"
+# Follow symlinks so the launcher works from the link `install-cli` creates.
+SELF="$0"
+while [ -h "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *) SELF="$(dirname "$SELF")/$LINK" ;;
+  esac
+done
+DIR="$(cd "$(dirname "$SELF")" && pwd -P)"
 exec python3 "$DIR/../cli.py" "$@"

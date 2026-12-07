@@ -1,6 +1,6 @@
 {
   "name": "browser-router",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "See which browser and profile each Claude in Chrome connection really is (by name, not 'Browser 1'), spot connections on other computers, pick one from a menu, give each Claude account its own default profile, and list or focus every open tab.",
   "author": {
     "name": "iEmmanuel104",
