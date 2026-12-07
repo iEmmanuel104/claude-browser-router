@@ -120,7 +120,7 @@ class HookFilingTests(unittest.TestCase):
         import subprocess
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         return subprocess.run([sys.executable, os.path.join(root, "hooks", "post_browser_tool.py")],
-                              input=json.dumps(payload), capture_output=True, text=True, env=dict(os.environ))
+                              input=json.dumps(payload), capture_output=True, text=True)
 
     def test_unknown_session_list_is_not_filed_under_disk_login(self):
         with open(os.environ["CIC_CLAUDE_JSON"], "w") as f:
@@ -134,6 +134,16 @@ class HookFilingTests(unittest.TestCase):
         s = st.load()
         self.assertEqual(s["lists"]["disk@x|" + ORG_B]["ids"], ["keep-me"])
         self.assertNotIn("disk@x|" + ORG_B, s["devices"][never_seen].get("accounts", []))
+
+
+class ProcAllowlistTests(unittest.TestCase):
+    def test_only_allowlisted_programs_run(self):
+        from cic import proc
+        with self.assertRaises(PermissionError):
+            proc.run(["rm", "-rf", "/tmp/never"])
+        with self.assertRaises(PermissionError):
+            proc.run(["/bin/sh", "-c", "echo hi"])
+        self.assertEqual(proc.run(["ps", "-o", "pid=", "-p", str(os.getpid())]).returncode, 0)
 
 
 class StorageTests(unittest.TestCase):

@@ -1,5 +1,5 @@
 """Open a browser profile (so the user can click Connect in Claude in Chrome) and notify."""
-import subprocess
+from . import proc
 
 from .browsers import SYSTEM, get
 
@@ -9,10 +9,10 @@ def notify(title, message):
     try:
         if SYSTEM == "Darwin":
             esc = lambda t: t.replace("\\", "\\\\").replace('"', '\\"')  # noqa: E731
-            subprocess.run(["osascript", "-e", f'display notification "{esc(message)}" with title "{esc(title)}"'],
-                           capture_output=True, timeout=5)
+            proc.run(["osascript", "-e", f'display notification "{esc(message)}" with title "{esc(title)}"'],
+                     timeout=5)
         elif SYSTEM == "Linux":
-            subprocess.run(["notify-send", title, message], capture_output=True, timeout=5)
+            proc.run(["notify-send", title, message], timeout=5)
     except Exception:
         pass
 
@@ -26,11 +26,11 @@ def open_profile(profile, url=None):
     try:
         if SYSTEM == "Darwin":
             # -n: a new instance request is forwarded to the running browser, which opens a window in that profile
-            subprocess.run(["open", "-na", b["app"], "--args", *args], check=True, timeout=10)
+            proc.run(["open", "-na", b["app"], "--args", *args], check=True, timeout=10)
         elif SYSTEM == "Linux":
-            subprocess.Popen([b["app"], *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            proc.spawn([b["app"], *args])
         else:
-            subprocess.Popen(["cmd", "/c", "start", "", b["app"], *args], shell=False)
+            proc.spawn(["cmd", "/c", "start", "", b["app"], *args])
     except Exception as e:
         return {"ok": False, "error": str(e)}
     return {"ok": True, "browser": b["label"], "profile": profile["display"]}

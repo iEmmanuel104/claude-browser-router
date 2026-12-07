@@ -1,6 +1,7 @@
 ---
 name: browsers
 description: Pick which browser and profile Claude in Chrome uses, from a menu of real profile names (not "Browser 1/2"). Use when the user runs /browser-router:browsers; asks which browsers, profiles or computers are connected to Claude in Chrome; wants Claude to work in a specific Chrome, Brave or Edge profile; switched Claude account or browser sign-in; wants to reconnect a browser; or wants to see or jump to open tabs. Also use when several browsers are connected and one must be chosen.
+allowed-tools: mcp__claude-in-chrome__list_connected_browsers, mcp__plugin_browser-router_cic__cic_status, mcp__plugin_browser-router_cic__cic_picker, mcp__plugin_browser-router_cic__cic_tabs, mcp__plugin_browser-router_cic__cic_refresh, mcp__plugin_browser-router_cic__cic_doctor
 ---
 
 # Browser router

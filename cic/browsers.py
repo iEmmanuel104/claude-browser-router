@@ -5,7 +5,7 @@ extension sign-in and device mapping work; tab listing/focus is macOS-only.
 """
 import os
 import platform
-import subprocess
+from . import proc as _proc
 
 from . import NATIVE_HOSTS
 
@@ -73,10 +73,9 @@ def _installed(app):
 def _running(proc):
     try:
         if SYSTEM == "Windows":
-            out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {proc}", "/NH"],
-                                 capture_output=True, text=True, timeout=4).stdout
+            out = _proc.run(["tasklist", "/FI", f"IMAGENAME eq {proc}", "/NH"], timeout=4).stdout
             return proc.lower() in out.lower()
-        return subprocess.run(["pgrep", "-x", proc], capture_output=True, timeout=2).returncode == 0
+        return _proc.run(["pgrep", "-x", proc], timeout=2).returncode == 0
     except Exception:
         return False
 

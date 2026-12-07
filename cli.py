@@ -315,14 +315,12 @@ def cmd_refresh(a):
     """Live browser list for the Claude login on disk, from a fresh headless Claude process. Works from
     a session whose own browser link is stuck on an older login. Takes ~20 s and a little usage."""
     import shutil
-    import subprocess
+    from cic import proc
     exe = shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
     prompt = "Call mcp__claude-in-chrome__list_connected_browsers once and output only its raw JSON."
-    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CLAUDECODE")}
     try:
-        r = subprocess.run([exe, "-p", prompt, "--chrome", "--allowedTools",
-                            "mcp__claude-in-chrome__list_connected_browsers"],
-                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=150, env=env)
+        r = proc.run([exe, "-p", prompt, "--chrome", "--allowedTools",
+                      "mcp__claude-in-chrome__list_connected_browsers"], timeout=150, stdin=proc.DEVNULL)
     except Exception as e:
         sys.exit(f"! refresh failed: {e}")
     devices = report.parse_devices(r.stdout)

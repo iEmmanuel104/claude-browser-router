@@ -10,7 +10,7 @@ uses, so Claude's MCP tabs can be marked and focused.
 import json
 import os
 import re
-import subprocess
+from . import proc
 
 from . import safe
 from .browsers import SYSTEM, list_browsers
@@ -60,9 +60,8 @@ function run(argv) {
 
 def _jxa(script, *args, timeout=15):
     try:
-        r = subprocess.run(["osascript", "-l", "JavaScript", "-e", script, *map(str, args)],
-                           capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
+        r = proc.run(["osascript", "-l", "JavaScript", "-e", script, *map(str, args)], timeout=timeout)
+    except proc.TimeoutExpired:
         raise RuntimeError("timed out: macOS may be showing an Automation permission dialog "
                            "(allow your terminal to control this browser), or the browser is busy")
     if r.returncode != 0:
@@ -79,7 +78,7 @@ def browser_processes(b):
     remote-debugging / custom --user-data-dir), which we never treat as the user's browser."""
     exe = b["exe"]
     try:
-        ps = subprocess.run(["ps", "-axo", "pid=,command="], capture_output=True, text=True, timeout=3).stdout
+        ps = proc.run(["ps", "-axo", "pid=,command="], timeout=3).stdout
     except Exception:
         return []
     out = []

@@ -3,7 +3,7 @@ import json
 import os
 import platform
 import socket
-import subprocess
+from . import proc
 
 from . import CLAUDE_JSON
 
@@ -42,7 +42,7 @@ def paired_device():
 
 def _cmd(args, timeout=3):
     try:
-        return subprocess.run(args, capture_output=True, text=True, timeout=timeout).stdout.strip()
+        return proc.run(args, timeout=timeout).stdout.strip()
     except Exception:
         return ""
 
