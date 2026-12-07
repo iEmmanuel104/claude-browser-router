@@ -1,3 +1,5 @@
+<img src="assets/logo/browser-router-icon-256.png" width="96" alt="browser-router icon" align="right">
+
 # browser-router: pick the right browser for Claude in Chrome
 
 A Claude Code plugin. When several browsers are connected to
@@ -51,7 +53,8 @@ Restart Claude Code, then run `/browser-router:browsers`.
 In Claude Code: `/browser-router:browsers`, or just ask "which browsers are connected?" or
 "use my work Chrome profile".
 
-The `cic` command is on your PATH while the plugin is enabled:
+Claude uses the plugin's MCP tools. For the terminal there's a `cic` command; put it on your PATH
+once with `python3 ~/.claude/plugins/cache/browser-router/browser-router/*/cli.py install-cli`:
 
 | Command | What it does |
 |---|---|
@@ -120,4 +123,5 @@ claude --plugin-dir ./claude-browser-router
 python3 -m unittest discover -s tests
 ```
 
-Not affiliated with Anthropic. MIT licensed.
+Works with Claude Code and Claude in Chrome. Independent project, not affiliated with or endorsed by
+Anthropic; "Claude" is a trademark of Anthropic, PBC. MIT licensed.

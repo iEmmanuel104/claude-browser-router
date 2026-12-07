@@ -1,4 +1,0 @@
-#!/bin/sh
-# browser-router CLI. On PATH while the plugin is enabled.
-DIR="$(cd "$(dirname "$0")/.." && pwd)"
-exec python3 "$DIR/cli.py" "$@"

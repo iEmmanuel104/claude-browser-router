@@ -69,6 +69,8 @@ def cmd_use(a):
             sys.exit(1)
         chosen = hits[0]
     else:
+        if not sys.stdin.isatty():  # never prompt when driven by MCP / a pipe
+            sys.exit("Say which profile: cic use \"<profile name, email or dir>\" (or --device <id>).")
         for i, p in enumerate(cands, 1):
             print(f"{i:>2}. {p['display']}  [{p['dir']}]")
         pick = input("Use which profile for Claude in Chrome? ").strip()
@@ -221,8 +223,8 @@ def build_picker(info):
         if not d["connected"]:
             continue
         tags = [t for t, on in (("in use", d["inUse"]), ("default for this account", d["preferred"])) if on]
-        remember = (f'cic use "{d["profile"]["display"]}"' if d["profile"] and d["where"] == "this Mac"
-                    else f"cic use --device {d['deviceId']}")
+        remember = ({"profile": d["profile"]["display"]} if d["profile"] and d["where"] == "this Mac"
+                    else {"deviceId": d["deviceId"]})
         opts.append({
             "action": "select", "deviceId": d["deviceId"], "label": d["label"][:60], "remember": remember,
             "where": d["where"],
@@ -238,7 +240,7 @@ def build_picker(info):
         mine = p.get("signedInThisAccount")
         opts.append({
             "action": "open", "browser": p["browser"], "dir": p["dir"], "label": f"Open {p['display']}"[:60],
-            "openCommand": f'cic open "{p["display"]}"', "remember": f'cic use "{p["display"]}"',
+            "open": {"profile": p["display"]}, "remember": {"profile": p["display"]},
             "where": "this Mac",
             "description": ("signed in as this account but not connected: opens it so you can click Connect"
                             if mine else f"opens it to sign in as {acct.get('email')} and Connect"
@@ -307,6 +309,19 @@ def cmd_changes(a):
         print(f"{datetime.datetime.fromtimestamp(e['at']).strftime('%b %d %H:%M')}  {e['text']}")
     if not ev:
         print("No changes recorded yet.")
+
+
+def cmd_install_cli(a):
+    """Link the cic launcher into ~/.local/bin (opt-in; the plugin itself never touches PATH)."""
+    src = os.path.join(os.path.dirname(os.path.realpath(__file__)), "scripts", "cic")
+    dst_dir = os.path.expanduser("~/.local/bin")
+    os.makedirs(dst_dir, exist_ok=True)
+    dst = os.path.join(dst_dir, "cic")
+    if os.path.lexists(dst):
+        os.remove(dst)
+    os.symlink(src, dst)
+    print(f"linked {dst} -> {src}" + ("" if dst_dir in os.environ.get("PATH", "") else
+                                       f"\nadd {dst_dir} to your PATH to run `cic`"))
 
 
 def cmd_doctor(a):
@@ -395,6 +410,8 @@ def main():
     p.add_argument("--limit", type=int, default=15)
     p.add_argument("--json", action="store_true")
     p.set_defaults(f=cmd_changes)
+    p = sub.add_parser("install-cli", help="put `cic` on your PATH (~/.local/bin)")
+    p.set_defaults(f=cmd_install_cli)
     p = sub.add_parser("doctor", help="check permissions, native hosts, extension, mapping")
     p.set_defaults(f=cmd_doctor)
     p = sub.add_parser("forget", help="clear the preference for this account, or all devices")

@@ -25,10 +25,11 @@ TOOLS = [
      "tabs_context_mcp, or 'claude' for Claude's current tab.",
      {"tab": {"type": "string"}},
      lambda a: cli.cmd_focus(Namespace(tab=str(a["tab"])))),
-    ("cic_set_preferred_profile", "Set which browser profile Claude in Chrome uses for the CURRENT Claude "
-     "account (by profile name, email, dir or number). Only when the user asks.",
-     {"profile": {"type": "string"}},
-     lambda a: cli.cmd_use(Namespace(profile=a["profile"]))),
+    ("cic_set_preferred_profile", "Make a browser the default for the CURRENT Claude account: pass `profile` "
+     "(name, email or dir; use a picker option's remember.profile) or `deviceId` (remember.deviceId, e.g. a "
+     "browser on another computer). Only when the user chose it.",
+     {"profile": {"type": "string"}, "deviceId": {"type": "string"}},
+     lambda a: cli.cmd_use(Namespace(profile=a.get("profile"), device=a.get("deviceId")))),
     ("cic_label_device", "Give a Claude-in-Chrome device (e.g. on another computer) a readable name.",
      {"deviceId": {"type": "string"}, "label": {"type": "string"}},
      lambda a: cli.cmd_label(Namespace(device=a["deviceId"], text=a.get("label")))),
@@ -42,7 +43,8 @@ TOOLS = [
      lambda a: cli.cmd_calibrate(Namespace(scan=a.get("scan", False),
                                            remote_if_missing=a.get("remote_if_missing", False)))),
     ("cic_picker", "Choices for which browser Claude in Chrome should use, best first, as JSON: connected browsers "
-     "(action select → call select_browser with deviceId) and profiles to open (action open → cic_open_profile). "
+     "(action select → call select_browser with deviceId) and profiles to open (action open → cic_open_profile "
+     "with open.profile); remember → cic_set_preferred_profile. "
      "Call list_connected_browsers first so the list is live.", {},
      lambda a: cli.cmd_picker(Namespace(json=True))),
     ("cic_open_profile", "Open a browser profile on this computer and show the user a notification to click "
@@ -51,7 +53,7 @@ TOOLS = [
     ("cic_doctor", "Check Full Disk Access, native hosts per browser, extension per profile, mapping, "
      "AppleScript access, with fixes.", {}, lambda a: cli.cmd_doctor(Namespace())),
 ]
-REQUIRED = {"cic_open_profile": ["profile"], "cic_focus_tab": ["tab"], "cic_set_preferred_profile": ["profile"],
+REQUIRED = {"cic_open_profile": ["profile"], "cic_focus_tab": ["tab"],
             "cic_label_device": ["deviceId"], "cic_map_device": ["deviceId", "profile"]}
 
 

@@ -1,10 +1,25 @@
 {
   "name": "browser-router",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "See which browser and profile each Claude in Chrome connection really is (by name, not 'Browser 1'), spot connections on other computers, pick one from a menu, give each Claude account its own default profile, and list or focus every open tab.",
-  "author": { "name": "iEmmanuel104", "url": "https://github.com/iEmmanuel104" },
+  "author": {
+    "name": "iEmmanuel104",
+    "url": "https://github.com/iEmmanuel104"
+  },
   "homepage": "https://github.com/iEmmanuel104/claude-browser-router",
   "repository": "https://github.com/iEmmanuel104/claude-browser-router",
   "license": "MIT",
-  "keywords": ["claude-in-chrome", "browser", "chrome", "brave", "edge", "profiles", "tabs", "multi-account"]
+  "keywords": [
+    "claude-in-chrome",
+    "browser",
+    "chrome",
+    "brave",
+    "edge",
+    "profiles",
+    "tabs",
+    "multi-account"
+  ],
+  "network": {
+    "hosts": []
+  }
 }
