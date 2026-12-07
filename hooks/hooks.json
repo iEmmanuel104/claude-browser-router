@@ -1,0 +1,14 @@
+{
+  "description": "browser-router: route Claude in Chrome to each account's chosen browser profile and name connected browsers",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"", "timeout": 10 } ] }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__claude-in-chrome__(list_connected_browsers|select_browser|switch_browser|tabs_context_mcp|tabs_create_mcp|tabs_close_mcp|navigate)",
+        "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/post_browser_tool.py\"", "timeout": 10 } ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "browser-router",
+  "owner": { "name": "iEmmanuel104", "url": "https://github.com/iEmmanuel104" },
+  "metadata": { "description": "Claude in Chrome browser and profile router for Claude Code" },
+  "plugins": [
+    {
+      "name": "browser-router",
+      "source": "./",
+      "description": "Pick which browser profile Claude in Chrome uses, by name, for each Claude account.",
+      "category": "productivity"
+    }
+  ]
+}
