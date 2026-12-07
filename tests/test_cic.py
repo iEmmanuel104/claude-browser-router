@@ -44,6 +44,16 @@ class ParseTests(unittest.TestCase):
                          {942923514, 562348709, 123456789, 765432109})
 
 
+class LevelDBTests(unittest.TestCase):
+    def test_snappy_literal_and_overlapping_copy(self):
+        from cic.leveldb import snappy_decompress
+        self.assertEqual(snappy_decompress(bytes([9, 0x08]) + b"abc" + bytes([0x09, 0x03])), b"abcabcabc")
+
+    def test_non_table_returns_empty(self):
+        from cic.leveldb import table_bytes
+        self.assertEqual(table_bytes(b"not a leveldb table" * 10), b"")
+
+
 class SafetyTests(unittest.TestCase):
     def test_untrusted_names_are_one_line_and_capped(self):
         from cic import safe

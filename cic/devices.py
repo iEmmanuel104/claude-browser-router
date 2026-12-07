@@ -14,9 +14,29 @@ from .profiles import all_profiles, display
 MAX_FILE = 64 * 1024 * 1024
 
 
+_READ_CACHE = {}
+
+
 def _read(path):
+    """File bytes; for LevelDB .ldb tables also the Snappy-decompressed blocks (keys and ids in
+    compressed blocks are invisible to a plain byte search). Memoised per process."""
+    try:
+        st = os.stat(path)
+        ck = (path, st.st_size, st.st_mtime_ns)
+    except OSError:
+        ck = None
+    if ck and ck in _READ_CACHE:
+        return _READ_CACHE[ck]
     with open(path, "rb") as f:
-        return f.read()
+        data = f.read()
+    if path.endswith(".ldb"):
+        from .leveldb import table_bytes_cached
+        extra = table_bytes_cached(path, data)
+        if extra:
+            data += b"\n" + extra
+    if ck:
+        _READ_CACHE[ck] = data
+    return data
 
 
 def _needles(s):
@@ -201,8 +221,11 @@ def extension_identity(profile, accounts):
                             for a in accounts.values() if a.get("orgId")) if m]
         org = max(alts, key=lambda x: x[1]) if alts else None
     name = _last_match(files, rb'bridgeDefaultDisplayName.{0,8}?"([^"\x00]{1,80})"')
+    custom = _last_match(files, rb'bridgeDisplayName.{0,8}?"([^"\x00]{1,80})"')
     out = {"orgId": org[0] if org else None, "since": int(org[1]) if org else None,
-           "computerName": safe(name[0]) if name else None, "email": None}
+           "computerName": safe(name[0]) if name else None,
+           "connectName": safe(custom[0]) if custom else None,  # the name typed in the Connect dialog
+           "email": None}
     if out["orgId"]:
         for a in accounts.values():
             if a.get("orgId") == out["orgId"]:

@@ -73,7 +73,7 @@ your machine:
 | Question | Source |
 |---|---|
 | Profile names and emails | the browser's `Local State` file |
-| Which profile a connected browser is | the device id stored in that profile's Claude extension data |
+| Which profile a connected browser is | the device id stored in that profile's Claude extension data (compressed blocks included: a built-in Snappy reader, cached) |
 | Which Claude account an extension is signed into | `lastActiveOrgHint` in the extension data |
 | Which Claude account a session runs as | recorded when the session starts (`SessionStart` hook) |
 | Another computer | a device connected for more than 2 minutes whose id isn't in any local profile |
@@ -88,10 +88,29 @@ to show you this information.
 
 ## Limits
 
+- **Selection is account-wide.** Selecting a browser in one session switches it for every session on
+  the same Claude account ([anthropics/claude-code#88057](https://github.com/anthropics/claude-code/issues/88057)).
+  browser-router saves a default for each account, not for each session.
+- **Names you give in the Connect dialog** are saved only in that browser. Claude Code never shows
+  them ([#70542](https://github.com/anthropics/claude-code/issues/70542)), but browser-router reads them
+  and shows them next to the profile.
 - A running Claude Code session keeps the login it started with. After `claude auth login` as another
   account, start a new session (or run `/login` in it) to see that account's browsers.
 - A device on another computer can't be matched to a profile from here. Name it with `cic label`.
 - Browser data formats are undocumented and may change. Run `cic doctor` if something looks off.
+
+## Related projects
+
+- [1devansh/chrome-profile-router](https://github.com/1devansh/chrome-profile-router): also maps
+  "Browser N" to Chrome profiles (tested on Windows), and binds a profile per project or keyword.
+  browser-router adds a default per Claude account, browsers on other computers, detection of login
+  and extension sign-in changes, a reconnect prompt and tab listing, and is tested on macOS with
+  Chrome and Brave.
+- [ldg030201/cici](https://github.com/ldg030201/cici): a Chrome extension that shows which profile
+  owns each device id.
+- Background: [anthropics/claude-code#74902](https://github.com/anthropics/claude-code/issues/74902)
+  ("Browser N" labels are positional) and [#109327](https://github.com/anthropics/claude-code/issues/109327)
+  (Claude silently driving a browser on another computer). browser-router warns about that case.
 
 ## Develop
 

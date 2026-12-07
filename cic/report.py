@@ -159,6 +159,8 @@ def text(info, verbose=True):
             if p["hasExtension"]:
                 who = _who(p["signedIn"])
                 extra = f"  · extension signed in as: {who}"
+                if p["signedIn"] and p["signedIn"].get("connectName"):
+                    extra += f" · named \"{p['signedIn']['connectName']}\""
                 if p["signedIn"] and p["signedIn"].get("since"):
                     extra += f" (since {datetime.datetime.fromtimestamp(p['signedIn']['since']).strftime('%b %d %H:%M')})"
                 if p["signedInThisAccount"] and not p["connected"]:
