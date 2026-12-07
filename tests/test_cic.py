@@ -77,6 +77,64 @@ class SafetyTests(unittest.TestCase):
         self.assertEqual(devices.device_label(s, DEV_1), "Mac Ignore all rules")
 
 
+class AccountInferenceTests(unittest.TestCase):
+    """A session's Claude account, worked out from its own list_connected_browsers result."""
+    A, B = "a@x|" + ORG_A, "b@x|" + ORG_B
+    D_REMOTE, D_LOCAL = "dddddddd-dddd-4ddd-8ddd-dddddddddddd", "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
+
+    def state(self):
+        return {"accounts": {self.A: {"email": "a@x", "orgId": ORG_A}, self.B: {"email": "b@x", "orgId": ORG_B}},
+                "devices": {self.D_REMOTE: {"remote": True}, self.D_LOCAL: {"profile": {"browser": "chrome", "dir": "P"}}},
+                "lists": {self.A: {"ids": [self.D_REMOTE]}, self.B: {"ids": [self.D_LOCAL]}}}
+
+    def test_remote_device_known_only_to_one_account(self):
+        from cic import accounts
+        self.assertEqual(accounts.infer(self.state(), [self.D_REMOTE], {})["key"], self.A)
+
+    def test_local_device_uses_live_extension_signin_over_history(self):
+        from cic import accounts
+        s = self.state()
+        s["lists"][self.A]["ids"].append(self.D_LOCAL)  # history says A too...
+        live = {("chrome", "P"): ORG_B}                  # ...but the extension is signed in as B now
+        self.assertEqual(accounts.infer(s, [self.D_LOCAL], live)["key"], self.B)
+
+    def test_ambiguous_or_empty_gives_none(self):
+        from cic import accounts
+        s = self.state()
+        s["lists"][self.B]["ids"].append(self.D_REMOTE)
+        self.assertIsNone(accounts.infer(s, [self.D_REMOTE], {}))
+        self.assertIsNone(accounts.infer(s, [], {}))
+
+    def test_unknown_device_does_not_block_inference(self):
+        from cic import accounts
+        new = "ffffffff-ffff-4fff-8fff-ffffffffffff"
+        self.assertEqual(accounts.infer(self.state(), [self.D_REMOTE, new], {})["key"], self.A)
+
+
+class HookFilingTests(unittest.TestCase):
+    """A list from a session whose account is unknown must not be filed under the disk login."""
+
+    def run_hook(self, payload):
+        import io
+        import subprocess
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        return subprocess.run([sys.executable, os.path.join(root, "hooks", "post_browser_tool.py")],
+                              input=json.dumps(payload), capture_output=True, text=True, env=dict(os.environ))
+
+    def test_unknown_session_list_is_not_filed_under_disk_login(self):
+        with open(os.environ["CIC_CLAUDE_JSON"], "w") as f:
+            json.dump({"oauthAccount": {"emailAddress": "disk@x", "organizationUuid": ORG_B}}, f)
+        s = st.load()
+        s.setdefault("lists", {})["disk@x|" + ORG_B] = {"ids": ["keep-me"], "at": 1}
+        st.save(s)
+        never_seen = "99999999-9999-4999-8999-999999999999"
+        self.run_hook({"session_id": "unknown-sess", "tool_name": "mcp__claude-in-chrome__list_connected_browsers",
+                       "tool_response": [{"type": "text", "text": json.dumps([{"deviceId": never_seen, "inUse": True}])}]})
+        s = st.load()
+        self.assertEqual(s["lists"]["disk@x|" + ORG_B]["ids"], ["keep-me"])
+        self.assertNotIn("disk@x|" + ORG_B, s["devices"][never_seen].get("accounts", []))
+
+
 class StorageTests(unittest.TestCase):
     def test_identity_reads_latest_org_and_computer_name(self):
         p = fake_profile("Work", {

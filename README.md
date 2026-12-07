@@ -63,6 +63,7 @@ once with `python3 ~/.claude/plugins/cache/browser-router/browser-router/*/cli.p
 | `cic use "<profile>"` | Make a profile the default for the current Claude account (`--device <id>` for another computer) |
 | `cic open "<profile>"` | Open that profile and prompt you to click Connect |
 | `cic changes` | Recent login and extension sign-in changes |
+| `cic refresh` | Live browser list for the login on disk, via a fresh Claude process (~20 s), even from an old session |
 | `cic tabs` / `cic focus <tabId>` | All open tabs / bring one to the front (macOS) |
 | `cic label <id> "Office iMac"` | Name a browser on another computer |
 | `cic doctor` | Check permissions and setup, with fixes |
@@ -97,8 +98,11 @@ to show you this information.
 - **Names you give in the Connect dialog** are saved only in that browser. Claude Code never shows
   them ([#70542](https://github.com/anthropics/claude-code/issues/70542)), but browser-router reads them
   and shows them next to the profile.
-- A running Claude Code session keeps the login it started with. After `claude auth login` as another
-  account, start a new session (or run `/login` in it) to see that account's browsers.
+- **A running session's Claude in Chrome link keeps the Claude account the session started with**, even
+  after you log in as another account (`/login` inside the session may not move it). browser-router
+  works out each session's real account from its own browser list, says when it differs from the
+  login on disk, explains failed selections, and `cic refresh` shows the logged-in account's live list
+  without restarting. To drive that account's browsers, `/restart` the session.
 - A device on another computer can't be matched to a profile from here. Name it with `cic label`.
 - Browser data formats are undocumented and may change. Run `cic doctor` if something looks off.
 

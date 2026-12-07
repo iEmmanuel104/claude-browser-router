@@ -74,15 +74,19 @@ def session_account(s, session_id, disk_account):
     """The account a Claude session runs as: recorded at its SessionStart; else the disk login."""
     rec = s.get("sessions", {}).get(session_id or "")
     if rec and rec.get("key"):
-        return {"key": rec["key"], "email": rec.get("email"), "orgId": rec.get("orgId"), "recorded": True}
+        return {"key": rec["key"], "email": rec.get("email"), "orgId": rec.get("orgId"), "recorded": True,
+                "source": rec.get("source", "start")}
     return dict(disk_account, recorded=False)
 
 
-def remember_session(s, session_id, acct):
+def remember_session(s, session_id, acct, source="start"):
+    """source: 'start' (SessionStart hook) or 'inferred' (from the session's own browser list)."""
     if not session_id or not acct.get("key"):
         return
     ss = s.setdefault("sessions", {})
-    ss[session_id] = {"key": acct["key"], "email": acct["email"], "orgId": acct["orgId"], "start": now()}
+    prev = ss.get(session_id, {})
+    ss[session_id] = {"key": acct["key"], "email": acct.get("email"), "orgId": acct.get("orgId"),
+                      "start": prev.get("start", now()), "source": source, "updated": now()}
     if len(ss) > 50:  # keep the newest 50
         for k in sorted(ss, key=lambda k: ss[k].get("start", 0))[:-50]:
             ss.pop(k)

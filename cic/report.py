@@ -47,9 +47,13 @@ def build(s=None, with_version=False, scan=True, acct=None):
     import time as _t
     s = s if s is not None else st.load()
     disk = system.account()                       # live: ~/.claude.json, re-read every call
+    verified = True
     if acct is None:                              # the calling Claude session's own account, if known
         sa = st.session_account(s, os.environ.get("CLAUDE_CODE_SESSION_ID"), disk)
-        acct = {**disk, **{k: sa[k] for k in ("key", "email", "orgId")}} if sa.get("recorded") else disk
+        if sa.get("recorded"):
+            acct = {**disk, **{k: sa[k] for k in ("key", "email", "orgId")}}
+        else:                                     # session predates the plugin: don't pretend
+            acct, verified = disk, not os.environ.get("CLAUDE_CODE_SESSION_ID")
     akey = acct.get("key")
     if akey:
         s.setdefault("accounts", {})[akey] = {"email": acct["email"], "orgId": acct["orgId"]}
@@ -88,6 +92,7 @@ def build(s=None, with_version=False, scan=True, acct=None):
     info = {
         "events": new_events, "recentEvents": changes.recent(s, since=st.now() - 6 * 3600),
         "checkedAt": int(_t.time()), "machine": system.machine(), "account": acct, "diskAccount": disk,
+        "accountVerified": verified,
         "sessions": _recent_sessions(s, disk), "paired": paired,
         "browsers": browsers, "profiles": profiles, "blocked": blocked,
         "devices": devs, "preference": pref, "preferredDevice": pref_dev,
@@ -125,6 +130,9 @@ def text(info, verbose=True):
     L.append(f"Claude login on disk (live): {d.get('email') or 'not logged in'}"
              + (f" ({d.get('org')})" if d.get("org") else "")
              + ("" if d.get("key") == a.get("key") else f"   · this view is for {a.get('email')}"))
+    if not info.get("accountVerified", True):
+        L.append("⚠ This session's Claude in Chrome account is unknown (it started before browser-router). "
+                 "Call list_connected_browsers once; until then the view below assumes the login on disk.")
     old = [x for x in info.get("sessions", []) if x["differsFromDisk"]]
     if old:
         L.append("⚠ Claude sessions still running as an older login (they keep it until restarted or /login): "

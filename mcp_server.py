@@ -50,6 +50,10 @@ TOOLS = [
     ("cic_open_profile", "Open a browser profile on this computer and show the user a notification to click "
      "Connect in Claude in Chrome. profile = name, email or dir.", {"profile": {"type": "string"}},
      lambda a: cli.cmd_open(Namespace(profile=a["profile"]))),
+    ("cic_refresh", "Live list of browsers for the Claude login on disk, fetched by a fresh Claude process. Use "
+     "when this session's own Claude in Chrome link runs as an older login (list_connected_browsers here then "
+     "shows the old account's browsers). Takes about 20 seconds.", {},
+     lambda a: cli.cmd_refresh(Namespace())),
     ("cic_doctor", "Check Full Disk Access, native hosts per browser, extension per profile, mapping, "
      "AppleScript access, with fixes.", {}, lambda a: cli.cmd_doctor(Namespace())),
 ]

@@ -311,6 +311,28 @@ def cmd_changes(a):
         print("No changes recorded yet.")
 
 
+def cmd_refresh(a):
+    """Live browser list for the Claude login on disk, from a fresh headless Claude process. Works from
+    a session whose own browser link is stuck on an older login. Takes ~20 s and a little usage."""
+    import shutil
+    import subprocess
+    exe = shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
+    prompt = "Call mcp__claude-in-chrome__list_connected_browsers once and output only its raw JSON."
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CLAUDECODE")}
+    try:
+        r = subprocess.run([exe, "-p", prompt, "--chrome", "--allowedTools",
+                            "mcp__claude-in-chrome__list_connected_browsers"],
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=150, env=env)
+    except Exception as e:
+        sys.exit(f"! refresh failed: {e}")
+    devices = report.parse_devices(r.stdout)
+    disk = system.account()
+    print(f"Live list for {disk.get('email')} (the login on disk): {len(devices)} browser(s).")
+    s, info = report.build(acct=disk)
+    st.save(s)
+    print(report.text(info, verbose=False))
+
+
 def cmd_install_cli(a):
     """Link the cic launcher into ~/.local/bin (opt-in; the plugin itself never touches PATH)."""
     src = os.path.join(os.path.dirname(os.path.realpath(__file__)), "scripts", "cic")
@@ -410,6 +432,8 @@ def main():
     p.add_argument("--limit", type=int, default=15)
     p.add_argument("--json", action="store_true")
     p.set_defaults(f=cmd_changes)
+    p = sub.add_parser("refresh", help="live browser list for the login on disk (fresh Claude process, ~20 s)")
+    p.set_defaults(f=cmd_refresh)
     p = sub.add_parser("install-cli", help="put `cic` on your PATH (~/.local/bin)")
     p.set_defaults(f=cmd_install_cli)
     p = sub.add_parser("doctor", help="check permissions, native hosts, extension, mapping")

@@ -40,8 +40,11 @@ Warn the user before using a browser on **another computer** (`where: "other com
 would happen on that machine's screen.
 
 ## Rules
-- If the hook says this session runs as an older Claude login than the one on disk, say so: the
-  user must start a new session or run `/login` here to use the new account's browsers.
+- **Each session's browser link keeps the Claude account the session started with.** If the hook says
+  it differs from the login on disk, `list_connected_browsers` here shows the OLD account's browsers.
+  Call `cic_refresh` to show the user the logged-in account's live list (no restart, ~20 s). To *use*
+  those browsers this session needs `/restart` (or a new session). If `select_browser` fails with
+  "No connected browser", the hook says which account owns that browser: relay it, don't retry.
 - If the hook or session context names a default browser for this account, select it without asking.
   If that default isn't connected, offer step 4 "open" for it rather than silently using another.
 - Report recent changes the hooks mention (login changed, extension now signed in as …) in one line.
